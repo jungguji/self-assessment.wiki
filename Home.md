@@ -124,3 +124,82 @@ CREATE TABLE yearly_evaluations_group (
   FOREIGN KEY (yearly_evaluation_id) REFERENCES yearly_evaluations(id)
 );
 ```
+
+### ER-D
+erDiagram
+    USERS {
+        int id PK "Primary Key"
+        string username "User's name"
+        string email "Unique email"
+        string password "User's password"
+        datetime created_at "Account creation timestamp"
+    }
+    ACTIVITIES {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date date "Date of activity"
+        datetime start_time "Activity start time"
+        datetime end_time "Activity end time"
+        string description "Activity description"
+    }
+    EVALUATIONS {
+        int id PK "Primary Key"
+        int activity_id FK "Foreign Key to ACTIVITIES"
+        tinyint score "Score (1-10)"
+        string comment "Evaluation comment"
+    }
+    DAILY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date date "Date of evaluation"
+        float score "Score"
+    }
+    WEEKLY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date week_start_date "Start date of the week"
+        float score "Score"
+    }
+    MONTHLY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date month "Month of evaluation"
+        float score "Score"
+    }
+    YEARLY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date year "Year of evaluation"
+        float score "Score"
+    }
+    DAILY_EVALUATIONS_GROUP {
+        int evaluation_id PK "Foreign Key to EVALUATIONS"
+        int daily_evaluation_id PK "Foreign Key to DAILY_EVALUATIONS"
+    }
+    WEEKLY_EVALUATIONS_GROUP {
+        int daily_evaluations_group_id PK "Foreign Key to DAILY_EVALUATIONS_GROUP"
+        int weekly_evaluation_id PK "Foreign Key to WEEKLY_EVALUATIONS"
+    }
+    MONTHLY_EVALUATIONS_GROUP {
+        int weekly_evaluations_group_id PK "Foreign Key to WEEKLY_EVALUATIONS_GROUP"
+        int monthly_evaluation_id PK "Foreign Key to MONTHLY_EVALUATIONS"
+    }
+    YEARLY_EVALUATIONS_GROUP {
+        int monthly_evaluations_group_id PK "Foreign Key to MONTHLY_EVALUATIONS_GROUP"
+        int yearly_evaluation_id PK "Foreign Key to YEARLY_EVALUATIONS"
+    }
+
+    USERS ||--o{ ACTIVITIES : "has"
+    USERS ||--o{ DAILY_EVALUATIONS : "has"
+    USERS ||--o{ WEEKLY_EVALUATIONS : "has"
+    USERS ||--o{ MONTHLY_EVALUATIONS : "has"
+    USERS ||--o{ YEARLY_EVALUATIONS : "has"
+    ACTIVITIES ||--o{ EVALUATIONS : "is involved in"
+    EVALUATIONS ||--o{ DAILY_EVALUATIONS_GROUP : "includes"
+    DAILY_EVALUATIONS ||--o{ DAILY_EVALUATIONS_GROUP : "is part of"
+    DAILY_EVALUATIONS_GROUP ||--o{ WEEKLY_EVALUATIONS_GROUP : "includes"
+    WEEKLY_EVALUATIONS ||--o{ WEEKLY_EVALUATIONS_GROUP : "is part of"
+    WEEKLY_EVALUATIONS_GROUP ||--o{ MONTHLY_EVALUATIONS_GROUP : "includes"
+    MONTHLY_EVALUATIONS ||--o{ MONTHLY_EVALUATIONS_GROUP : "is part of"
+    MONTHLY_EVALUATIONS_GROUP ||--o{ YEARLY_EVALUATIONS_GROUP : "includes"
+    YEARLY_EVALUATIONS ||--o{ YEARLY_EVALUATIONS_GROUP : "is part of"
