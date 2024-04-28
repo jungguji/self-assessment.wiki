@@ -126,6 +126,8 @@ CREATE TABLE yearly_evaluations_group (
 ```
 
 ### ER-D
+
+```mermaid
 erDiagram
     USERS {
         int id PK "Primary Key"
@@ -203,3 +205,4 @@ erDiagram
     MONTHLY_EVALUATIONS ||--o{ MONTHLY_EVALUATIONS_GROUP : "is part of"
     MONTHLY_EVALUATIONS_GROUP ||--o{ YEARLY_EVALUATIONS_GROUP : "includes"
     YEARLY_EVALUATIONS ||--o{ YEARLY_EVALUATIONS_GROUP : "is part of"
+```
