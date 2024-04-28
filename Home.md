@@ -231,8 +231,8 @@ erDiagram
     }
 
     DAILY_EVALUATIONS_GROUP {
-        int evaluation_id PK_FK "Foreign Key to EVALUATIONS"
-        int daily_evaluation_id PK_FK "Foreign Key to DAILY_EVALUATIONS"
+        int evaluation_id PK "Foreign Key to EVALUATIONS"
+        int daily_evaluation_id PK "Foreign Key to DAILY_EVALUATIONS"
         datetime created_at "Creation timestamp"
         datetime updated_at "Last update timestamp"
     }
