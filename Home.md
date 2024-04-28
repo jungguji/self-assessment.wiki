@@ -238,22 +238,22 @@ erDiagram
     }
 
     WEEKLY_EVALUATIONS_GROUP {
-        int daily_evaluations_group_id PK_FK "Foreign Key to DAILY_EVALUATIONS_GROUP"
-        int weekly_evaluation_id PK_FK "Foreign Key to WEEKLY_EVALUATIONS"
+        int daily_evaluations_group_id PK "Foreign Key to DAILY_EVALUATIONS_GROUP"
+        int weekly_evaluation_id PK "Foreign Key to WEEKLY_EVALUATIONS"
         datetime created_at "Creation timestamp"
         datetime updated_at "Last update timestamp"
     }
 
     MONTHLY_EVALUATIONS_GROUP {
-        int weekly_evaluations_group_id PK_FK "Foreign Key to WEEKLY_EVALUATIONS_GROUP"
-        int monthly_evaluation_id PK_FK "Foreign Key to MONTHLY_EVALUATIONS"
+        int weekly_evaluations_group_id PK "Foreign Key to WEEKLY_EVALUATIONS_GROUP"
+        int monthly_evaluation_id PK "Foreign Key to MONTHLY_EVALUATIONS"
         datetime created_at "Creation timestamp"
         datetime updated_at "Last update timestamp"
     }
 
     YEARLY_EVALUATIONS_GROUP {
-        int monthly_evaluations_group_id PK_FK "Foreign Key to MONTHLY_EVALUATIONS_GROUP"
-        int yearly_evaluation_id PK_FK "Foreign Key to YEARLY_EVALUATIONS"
+        int monthly_evaluations_group_id PK "Foreign Key to MONTHLY_EVALUATIONS_GROUP"
+        int yearly_evaluation_id PK "Foreign Key to YEARLY_EVALUATIONS"
         datetime created_at "Creation timestamp"
         datetime updated_at "Last update timestamp"
     }
