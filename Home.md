@@ -27,7 +27,8 @@ CREATE TABLE users (
   username VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE activities (
@@ -37,6 +38,8 @@ CREATE TABLE activities (
   start_time DATETIME NULL,
   end_time DATETIME NULL,
   description TEXT,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP
   FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
@@ -45,6 +48,8 @@ CREATE TABLE evaluations (
   activity_id UNSIGNED INT NOT NULL,
   score UNSIGNED TINYINT NOT NULL CHECK (score BETWEEN 1 AND 10),
   comment TEXT,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP
   FOREIGN KEY (activity_id) REFERENCES Activities(id)
 );
 
@@ -54,6 +59,8 @@ CREATE TABLE daily_evaluations (
   user_id UNSIGNED INT NOT NULL,
   date DATE NOT NULL,
   score FLOAT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_daily_evaluations (user_id, date),
   FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
@@ -64,6 +71,8 @@ CREATE TABLE weekly_evaluations (
   user_id UNSIGNED INT NOT NULL,
   week_start_date DATE NOT NULL,  -- 주의 첫 번째 날 (월요일)
   score FLOAT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_weekly_evaluations (user_id, week_start_date),
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
@@ -74,8 +83,10 @@ CREATE TABLE monthly_evaluations (
   user_id UNSIGNED INT NOT NULL,
   month DATE NOT NULL,
   score FLOAT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_monthly_evaluations (user_id, month),
-  FOREIGN KEY (user_id) REFERENCES users(user_id)
+  FOREIGN KEY (user_id) REFERENCES users(user_id),
 );
 
 -- 년단위 평가 저장 테이블
@@ -84,6 +95,8 @@ CREATE TABLE yearly_evaluations (
   user_id UNSIGNED INT NOT NULL,
   year DATE NOT NULL,
   score FLOAT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_yearly_evaluations (user_id, year),
   FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
@@ -92,6 +105,8 @@ CREATE TABLE yearly_evaluations (
 create table daily_evaluations_group (
   evaluation_id UNSIGNED INT not null,
   daily_evaluation_id UNSIGNED INT not null,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (evaluation_id, daily_evaluation_id)
   FOREIGN KEY (evaluation_id) REFERENCES evaluations(id)
   FOREIGN KEY (daily_evaluation_id) REFERENCES daily_evaluations(id)
@@ -101,6 +116,8 @@ create table daily_evaluations_group (
 CREATE TABLE weekly_evaluations_group (
   evaluation_id INT UNSIGNED NOT NULL,
   weekly_evaluation_id INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (evaluation_id, weekly_evaluation_id),
   FOREIGN KEY (evaluation_id) REFERENCES evaluations(id),
   FOREIGN KEY (weekly_evaluation_id) REFERENCES Weekly_Evaluations(id)
@@ -110,6 +127,8 @@ CREATE TABLE weekly_evaluations_group (
 CREATE TABLE monthly_evaluations_group (
   evaluation_id INT UNSIGNED NOT NULL,
   monthly_evaluation_id INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (evaluation_id, monthly_evaluation_id),
   FOREIGN KEY (evaluation_id) REFERENCES evaluations(id),
   FOREIGN KEY (monthly_evaluation_id) REFERENCES monthly_evaluations(id)
@@ -119,6 +138,8 @@ CREATE TABLE monthly_evaluations_group (
 CREATE TABLE yearly_evaluations_group (
   evaluation_id INT UNSIGNED NOT NULL,
   yearly_evaluation_id INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (evaluation_id, yearly_evaluation_id),
   FOREIGN KEY (evaluation_id) REFERENCES evaluations(id),
   FOREIGN KEY (yearly_evaluation_id) REFERENCES yearly_evaluations(id)
@@ -129,68 +150,6 @@ CREATE TABLE yearly_evaluations_group (
 
 ```mermaid
 erDiagram
-    USERS {
-        int id PK "Primary Key"
-        string username "User's name"
-        string email "Unique email"
-        string password "User's password"
-        datetime created_at "Account creation timestamp"
-    }
-    ACTIVITIES {
-        int id PK "Primary Key"
-        int user_id FK "Foreign Key to USERS"
-        date date "Date of activity"
-        datetime start_time "Activity start time"
-        datetime end_time "Activity end time"
-        string description "Activity description"
-    }
-    EVALUATIONS {
-        int id PK "Primary Key"
-        int activity_id FK "Foreign Key to ACTIVITIES"
-        tinyint score "Score (1-10)"
-        string comment "Evaluation comment"
-    }
-    DAILY_EVALUATIONS {
-        int id PK "Primary Key"
-        int user_id FK "Foreign Key to USERS"
-        date date "Date of evaluation"
-        float score "Score"
-    }
-    WEEKLY_EVALUATIONS {
-        int id PK "Primary Key"
-        int user_id FK "Foreign Key to USERS"
-        date week_start_date "Start date of the week"
-        float score "Score"
-    }
-    MONTHLY_EVALUATIONS {
-        int id PK "Primary Key"
-        int user_id FK "Foreign Key to USERS"
-        date month "Month of evaluation"
-        float score "Score"
-    }
-    YEARLY_EVALUATIONS {
-        int id PK "Primary Key"
-        int user_id FK "Foreign Key to USERS"
-        date year "Year of evaluation"
-        float score "Score"
-    }
-    DAILY_EVALUATIONS_GROUP {
-        int evaluation_id PK "Foreign Key to EVALUATIONS"
-        int daily_evaluation_id PK "Foreign Key to DAILY_EVALUATIONS"
-    }
-    WEEKLY_EVALUATIONS_GROUP {
-        int daily_evaluations_group_id PK "Foreign Key to DAILY_EVALUATIONS_GROUP"
-        int weekly_evaluation_id PK "Foreign Key to WEEKLY_EVALUATIONS"
-    }
-    MONTHLY_EVALUATIONS_GROUP {
-        int weekly_evaluations_group_id PK "Foreign Key to WEEKLY_EVALUATIONS_GROUP"
-        int monthly_evaluation_id PK "Foreign Key to MONTHLY_EVALUATIONS"
-    }
-    YEARLY_EVALUATIONS_GROUP {
-        int monthly_evaluations_group_id PK "Foreign Key to MONTHLY_EVALUATIONS_GROUP"
-        int yearly_evaluation_id PK "Foreign Key to YEARLY_EVALUATIONS"
-    }
-
     USERS ||--o{ ACTIVITIES : "has"
     USERS ||--o{ DAILY_EVALUATIONS : "has"
     USERS ||--o{ WEEKLY_EVALUATIONS : "has"
@@ -205,4 +164,97 @@ erDiagram
     MONTHLY_EVALUATIONS ||--o{ MONTHLY_EVALUATIONS_GROUP : "is part of"
     MONTHLY_EVALUATIONS_GROUP ||--o{ YEARLY_EVALUATIONS_GROUP : "includes"
     YEARLY_EVALUATIONS ||--o{ YEARLY_EVALUATIONS_GROUP : "is part of"
+
+    USERS {
+        int id PK "Primary Key"
+        string username "User's name"
+        string email "Unique email"
+        string password "User's password"
+        datetime created_at "Account creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    ACTIVITIES {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date date "Date of activity"
+        datetime start_time "Activity start time"
+        datetime end_time "Activity end time"
+        string description "Activity description"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    EVALUATIONS {
+        int id PK "Primary Key"
+        int activity_id FK "Foreign Key to ACTIVITIES"
+        tinyint score "Score (1-10)"
+        string comment "Evaluation comment"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    DAILY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date date "Date of evaluation"
+        float score "Score"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    WEEKLY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date week_start_date "Start date of the week"
+        float score "Score"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    MONTHLY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date month "Month of evaluation"
+        float score "Score"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    YEARLY_EVALUATIONS {
+        int id PK "Primary Key"
+        int user_id FK "Foreign Key to USERS"
+        date year "Year of evaluation"
+        float score "Score"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    DAILY_EVALUATIONS_GROUP {
+        int evaluation_id PK_FK "Foreign Key to EVALUATIONS"
+        int daily_evaluation_id PK_FK "Foreign Key to DAILY_EVALUATIONS"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    WEEKLY_EVALUATIONS_GROUP {
+        int daily_evaluations_group_id PK_FK "Foreign Key to DAILY_EVALUATIONS_GROUP"
+        int weekly_evaluation_id PK_FK "Foreign Key to WEEKLY_EVALUATIONS"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    MONTHLY_EVALUATIONS_GROUP {
+        int weekly_evaluations_group_id PK_FK "Foreign Key to WEEKLY_EVALUATIONS_GROUP"
+        int monthly_evaluation_id PK_FK "Foreign Key to MONTHLY_EVALUATIONS"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
+
+    YEARLY_EVALUATIONS_GROUP {
+        int monthly_evaluations_group_id PK_FK "Foreign Key to MONTHLY_EVALUATIONS_GROUP"
+        int yearly_evaluation_id PK_FK "Foreign Key to YEARLY_EVALUATIONS"
+        datetime created_at "Creation timestamp"
+        datetime updated_at "Last update timestamp"
+    }
 ```
